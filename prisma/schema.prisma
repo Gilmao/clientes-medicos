@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Usuario {
+  CodUser   Int    @id @default(autoincrement())
+  NomUser   String @unique @db.VarChar(50)
+  ClaveUser String @db.VarChar(100) // hash bcrypt
+
+  @@map("usuario")
+}
+
+model Medico {
+  CodMed   Int       @id @default(autoincrement())
+  NomMed   String    @db.VarChar(100)
+  DirMed   String    @db.VarChar(150)
+  EspecMed String    @db.VarChar(80)
+  clientes Cliente[]
+
+  @@map("medico")
+}
+
+enum Sexo {
+  M
+  F
+}
+
+model Cliente {
+  CodCli    Int      @id @default(autoincrement())
+  NomCli    String   @db.VarChar(100)
+  DirCli    String   @db.VarChar(150)
+  FecNacCli DateTime @db.Date
+  CarnetCli String   @db.VarChar(20)
+  SexoCli   Sexo
+  EdadCli   Int
+  CodMed    Int
+  medico    Medico   @relation(fields: [CodMed], references: [CodMed])
+
+  @@index([CodMed])
+  @@index([EdadCli])
+  @@map("cliente")
+}

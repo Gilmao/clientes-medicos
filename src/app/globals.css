@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+body {
+  @apply bg-slate-50 text-slate-800 antialiased;
+  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Impresión: solo el contenido del reporte, en blanco y negro y sin botones. */
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+  body {
+    @apply bg-white text-black;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .reporte {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .reporte table {
+    font-size: 11pt;
+  }
+  .reporte thead {
+    display: table-header-group; /* repite el encabezado de la tabla en cada página */
+  }
+  .reporte tr {
+    break-inside: avoid;
+  }
+}

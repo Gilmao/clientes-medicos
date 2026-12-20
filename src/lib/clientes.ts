@@ -14,6 +14,20 @@ export function listarClientes(): Promise<ClienteConMedico[]> {
   return prisma.cliente.findMany({ include: incluirMedico, orderBy: { CodCli: "asc" } });
 }
 
+/** Un cliente por su código (null si no existe). */
+export function obtenerCliente(codCli: number) {
+  return prisma.cliente.findUnique({ where: { CodCli: codCli } });
+}
+
+/** true si otro cliente ya tiene ese carnet (al editar, se excluye al propio cliente). */
+export async function carnetEnUso(carnet: string, excluirCodCli?: number): Promise<boolean> {
+  const otro = await prisma.cliente.findFirst({
+    where: { CarnetCli: carnet, ...(excluirCodCli ? { CodCli: { not: excluirCodCli } } : {}) },
+    select: { CodCli: true },
+  });
+  return otro !== null;
+}
+
 /** Clientes con EdadCli > 50, para el reporte de adulto mayor. */
 export function listarAdultosMayores(): Promise<ClienteConMedico[]> {
   return prisma.cliente.findMany({

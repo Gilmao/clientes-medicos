@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 export type FilaCliente = {
@@ -22,7 +23,8 @@ const FILTROS = [
 
 type Filtro = (typeof FILTROS)[number]["valor"];
 
-export function TablaClientes({ filas }: { filas: FilaCliente[] }) {
+/** conEditar agrega a cada fila un enlace a su pantalla de modificación. */
+export function TablaClientes({ filas, conEditar = false }: { filas: FilaCliente[]; conEditar?: boolean }) {
   const [filtro, setFiltro] = useState<Filtro>("TODOS");
 
   const visibles = useMemo(
@@ -66,6 +68,11 @@ export function TablaClientes({ filas }: { filas: FilaCliente[] }) {
               <th className="px-4 py-3">Sexo</th>
               <th className="px-4 py-3">Médico</th>
               <th className="px-4 py-3">Especialidad</th>
+              {conEditar && (
+                <th className="px-4 py-3">
+                  <span className="sr-only">Acciones</span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -84,11 +91,22 @@ export function TablaClientes({ filas }: { filas: FilaCliente[] }) {
                     {f.EspecMed}
                   </span>
                 </td>
+                {conEditar && (
+                  <td className="px-4 py-3 text-right">
+                    <Link
+                      href={`/clientes-medicos/clientes/${f.CodCli}/editar`}
+                      className="font-medium text-teal-700 hover:underline"
+                      aria-label={`Editar ${f.NomCli}`}
+                    >
+                      Editar
+                    </Link>
+                  </td>
+                )}
               </tr>
             ))}
             {visibles.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-4 py-10 text-center text-slate-500">
+                <td colSpan={conEditar ? 10 : 9} className="px-4 py-10 text-center text-slate-500">
                   No hay clientes para este filtro.
                 </td>
               </tr>
